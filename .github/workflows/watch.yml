@@ -1,7 +1,7 @@
 name: oracle-vm-watcher
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/5 * * * *"→ Runs every 5 minutes
   workflow_dispatch:
 concurrency:
   group: watcher
@@ -13,7 +13,7 @@ permissions:
 jobs:
   try:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -56,3 +56,10 @@ jobs:
         run: |
           gh issue create --title "VM CREATED - check Oracle console" --body "The mc-test VM was created. Open the Oracle console for its public IP. The watcher is now disabled." || true
           gh workflow disable oracle-vm-watcher || true
+      - name: Start the next run (keeps the chain going)
+        if: always() && steps.run.outputs.created != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 70
+          gh workflow run watch.yml || true
