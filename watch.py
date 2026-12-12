@@ -2,7 +2,7 @@
 import os, json, time, datetime
 import oci
 
-SHAPE, OCPUS, MEM, BOOT_GB, VPU = "VM.Standard.A1.Flex", 4, 24, 100, 10
+SHAPE, OCPUS, MEM, BOOT_GB, VPU = "VM.Standard.A1.Flex", 2, 12, 100, 10
 NAME, SUBNET_NAME = "mc-test", "public subnet-mc-vcn"
 OS_NAME, OS_VER = "Canonical Ubuntu", "22.04"
 STATUS = "docs/status.json"
