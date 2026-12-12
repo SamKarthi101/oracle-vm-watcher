@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Oracle VM Watcher</title>
+<title>VM Watcher</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="VM Watcher"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0f1218"><link rel="apple-touch-icon" id="ic">
 <style>
 :root{--bg:#0f1218;--card:#171b24;--line:#262c3a;--tx:#e8ecf4;--mut:#8b94a8;--ok:#3ddc97;--err:#ff6b6b;--cap:#5b8def;--rate:#b48cff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,"Segoe UI",sans-serif}
@@ -9,33 +9,40 @@
 .b.ok{border-color:var(--ok);background:#12261d}.b.ok .dot{background:var(--ok);animation:none}.b.stale{border-color:#f5b942}.b.stale .dot{background:#f5b942}
 @keyframes p{50%{opacity:.35}}.t{font-weight:600;font-size:17px}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.k{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em}.v{font-size:24px;font-weight:650;margin-top:2px}
+.k{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em}.v{font-size:24px;font-weight:650;margin-top:2px}.v small{font-size:12px;color:var(--mut);font-weight:400}
 .d{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}.d i{width:9px;height:9px;border-radius:2px;background:var(--cap)}.d i.rate{background:var(--rate)}.d i.error{background:var(--err)}.d i.ok{background:var(--ok)}
+#lg{max-height:320px;overflow:auto;margin-top:8px;font:12px/1.6 ui-monospace,Consolas,monospace;-webkit-overflow-scrolling:touch}#lg div{border-bottom:1px solid var(--line);padding:2px 0}#lg .c1{color:var(--cap)}#lg .r{color:var(--rate)}#lg .e{color:var(--err)}#lg .o{color:var(--ok)}
+body{padding-top:env(safe-area-inset-top)}
 .l{display:flex;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:12px;margin-top:8px}.l b{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
 </style></head><body><div class="w">
 <h1>Oracle VM Watcher</h1><div class="s">Goal: mc-test · 4 OCPU / 24 GB · Ubuntu 22.04 · Riyadh · tries every ~5 min from GitHub</div>
 <div class="b" id="b"><div class="dot"></div><div><div class="t" id="t">Loading…</div><div class="s" id="m"></div></div></div>
 <div class="g">
  <div class="c"><div class="k">Last attempt</div><div class="v" id="la" style="font-size:17px;margin-top:6px">–</div></div>
- <div class="c"><div class="k">Launch requests sent</div><div class="v" id="n">0</div></div>
+ <div class="c"><div class="k">Attempts logged</div><div class="v" id="n">0</div></div>
  <div class="c"><div class="k">Out of capacity</div><div class="v" id="cap">0</div></div>
  <div class="c"><div class="k">Errors / rate-limited</div><div class="v" id="er">0</div></div>
 </div>
-<div class="c"><div class="k">Recent attempts (oldest to newest)</div><div class="d" id="d"></div>
+<div class="c"><div class="k">Recent attempts (oldest → newest)</div><div class="d" id="d"></div>
  <div class="l"><span><b style="background:var(--cap)"></b>no capacity</span><span><b style="background:var(--rate)"></b>rate limited</span><span><b style="background:var(--err)"></b>error</span><span><b style="background:var(--ok)"></b>success</span></div></div>
-<p class="s">Red squares mean something is wrong (for example the key was rejected) - open the repo Actions tab to see why. When the VM is created the page turns green and GitHub notifies you.</p>
+<div class="c" style="margin-top:12px"><div class="k">Full log (newest first) · <span id="ln">0</span> entries</div><div id="lg"></div></div>
+<p class="s">Red squares mean something is wrong (e.g. key rejected) — open the repo's Actions tab to see why. When the VM is created, the page turns green and you get a GitHub notification.</p>
 </div><script>
-var $=function(i){return document.getElementById(i)};
-function ago(s){s=Math.max(0,Math.round(s));return s<90?s+'s ago':s<5400?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'}
-async function go(){try{var s=await (await fetch('status.json?'+Date.now())).json();var h=s.history||[];
- $('n').textContent=s.attempts;$('cap').textContent=s.capacity;$('er').textContent=s.errors+' / '+s.rate;
- $('d').innerHTML=h.map(function(x){return '<i class="'+(x.k==='capacity'?'':x.k)+'" title="'+x.t+'"></i>'}).join('')||'<span class="s">No attempts yet</span>';
- var b=$('b');
- if(s.created){b.className='b ok';$('t').textContent='VM created!';$('m').textContent='Open the Oracle console to get its public IP.'}
- else if(!s.last){b.className='b';$('t').textContent='Waiting for the first run';$('m').textContent='The first attempt happens within about 5 minutes of setup.'}
- else{var age=(Date.now()-Date.parse(s.last.t))/1000;$('la').textContent=ago(age);
-  if(age>1800){b.className='b stale';$('t').textContent='No recent runs';$('m').textContent='Last run was '+ago(age)+'. Check the repo Actions tab - it may be disabled or delayed.'}
-  else{b.className='b';$('t').textContent=s.last.k==='error'?'Problem on last attempt':'Searching for free capacity';$('m').textContent=s.last.k==='error'?s.last.m:'Oracle has no free servers yet - retrying automatically.'}}
+const $=i=>document.getElementById(i);
+const ago=s=>{s=Math.max(0,Math.round(s));return s<90?s+'s ago':s<5400?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'};
+async function go(){try{const s=await (await fetch('status.json?'+Date.now())).json();const h=s.history||[];
+ $('n').textContent=s.attempts+' ';$('cap').textContent=s.capacity;$('er').textContent=s.errors+' / '+s.rate;
+ $('d').innerHTML=h.map(x=>`<i class="${x.k==='capacity'?'':x.k}" title="${x.t}"></i>`).join('')||'<span class="s">No attempts yet</span>';
+ const b=$('b');
+ if(s.created){b.className='b ok';$('t').textContent='VM created! 🎉';$('m').textContent='Open the Oracle console to get its public IP.'}
+ else if(!s.last){b.className='b';$('t').textContent='Waiting for the first run';$('m').textContent='The first attempt happens within ~5 minutes of setup.'}
+ else{const age=(Date.now()-Date.parse(s.last.t))/1000;$('la').textContent=ago(age);
+  if(age>1800){b.className='b stale';$('t').textContent='No recent runs';$('m').textContent='Last run was '+ago(age)+'. Check the repo Actions tab — it may be disabled or delayed.'}
+  else{b.className='b';$('t').textContent=s.last.k==='error'?'Problem on last attempt':'Searching for free capacity';$('m').textContent=s.last.k==='error'?s.last.m:'Oracle has no free servers yet — retrying automatically.'}}
 }catch(e){$('t').textContent='Could not load status';$('m').textContent=String(e)}}
-go();setInterval(go,30000);
+(function(){const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#0f1218';x.fillRect(0,0,180,180);x.strokeStyle='#3ddc97';x.lineWidth=12;x.beginPath();x.arc(90,90,50,0,7);x.stroke();x.fillStyle='#5b8def';x.beginPath();x.arc(90,90,18,0,7);x.fill();$('ic').href=c.toDataURL('image/png')})();
+let lastLog=0;async function lg(){try{const a=await (await fetch('log.json?'+Date.now())).json();if(a.length===lastLog)return;lastLog=a.length;$('ln').textContent=a.length;
+ const C={c:['c1','no capacity'],r:['r','rate limited'],e:['e','error'],o:['o','success']};
+ $('lg').innerHTML=a.slice().reverse().map(x=>{const c=C[x[1]]||['','?'];return `<div class="${c[0]}">${new Date(x[0]*1000).toLocaleString([], {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})} · ${c[1]}${x[2]?' · '+x[2].replace(/</g,'&lt;'):''}</div>`}).join('')||'<div class="s">No log yet</div>'}catch(e){}}
+go();lg();setInterval(go,30000);setInterval(lg,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){go();lg()}});
 </script></body></html>
