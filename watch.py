@@ -6,6 +6,7 @@ SHAPE, OCPUS, MEM, BOOT_GB, VPU = "VM.Standard.A1.Flex", 4, 24, 100, 10
 NAME, SUBNET_NAME = "mc-test", "public subnet-mc-vcn"
 OS_NAME, OS_VER = "Canonical Ubuntu", "22.04"
 STATUS = "docs/status.json"
+LOG = "docs/log.json"
 
 CFG = {"user": os.environ["OCI_USER"], "tenancy": os.environ["OCI_TENANCY"],
        "fingerprint": os.environ["OCI_FINGERPRINT"], "region": os.environ["OCI_REGION"],
@@ -60,10 +61,16 @@ except oci.exceptions.ServiceError as e:
 except Exception as e:
     kind, msg = "error", "error: %s" % str(e)[:100]; s["errors"] += 1
 
+prev = (s.get("last") or {}).get("k")
 s["last"] = {"t": now, "k": kind, "m": msg}
+try: lg = json.load(open(LOG))
+except Exception: lg = []
+lg.append([int(time.time()), kind[0], "" if kind == "capacity" else msg])
+json.dump(lg[-20000:], open(LOG, "w"), separators=(",", ":"))
 s["history"] = (s["history"] + [{"t": now, "k": kind}])[-288:]
 save(s)
 print(kind, msg)
 with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f:
     f.write("created=%s\n" % ("true" if s["created"] else "false"))
     f.write("kind=%s\n" % kind)
+    f.write("notify=%s\n" % ("created" if (kind == "ok" and s["created"] and "LAUNCHED" in msg) else ("error" if kind == "error" and prev != "error" else "")))
