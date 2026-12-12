@@ -16,7 +16,7 @@ body{padding-top:env(safe-area-inset-top)}
 .l{display:flex;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:12px;margin-top:8px}.l b{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
 </style></head><body><div class="w">
 <h1>Oracle VM Watcher</h1><div class="s">Goal: mc-test · 4 OCPU / 24 GB · Ubuntu 22.04 · Riyadh · tries every ~2 min from GitHub</div>
-<div class="b" id="b"><div class="dot"></div><div><div class="t" id="t">Loading…</div><div class="s" id="m"></div><div class="s" id="cd" style="margin-top:4px;font-weight:600"></div></div></div>
+<div class="b" id="b"><div class="dot"></div><div><div class="t" id="t">Loading…</div><div class="s" id="m"></div><div class="s" id="cd" style="margin-top:6px;font-weight:700;font-size:24px;font-variant-numeric:tabular-nums"></div></div></div>
 <div class="g">
  <div class="c"><div class="k">Last attempt</div><div class="v" id="la" style="font-size:17px;margin-top:6px">–</div></div>
  <div class="c"><div class="k">Attempts logged</div><div class="v" id="n">0</div></div>
@@ -42,7 +42,7 @@ async function go(){try{const s=await (await fetch('status.json?'+Date.now())).j
 }catch(e){$('t').textContent='Could not load status';$('m').textContent=String(e)}}
 (function(){const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#0f1218';x.fillRect(0,0,180,180);x.strokeStyle='#3ddc97';x.lineWidth=12;x.beginPath();x.arc(90,90,50,0,7);x.stroke();x.fillStyle='#5b8def';x.beginPath();x.arc(90,90,18,0,7);x.fill();$('ic').href=c.toDataURL('image/png')})();
 function alertOnce(){document.title='✅ VM CREATED!';try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch(e){}try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.start();setTimeout(()=>o.stop(),700)}catch(e){}}
-setInterval(()=>{const e=$('cd');if(!window._lt||window._done){e.textContent='';return}const d=Math.round((window._lt+120000-Date.now())/1000);e.textContent=d>0?'Next try in ~'+Math.floor(d/60)+':'+String(d%60).padStart(2,'0'):'Next try is due now (GitHub can run a few minutes late)'},1000);
+setInterval(()=>{const e=$('cd');if(!window._lt||window._done){e.textContent='';return}const d=Math.round((window._lt+120000-Date.now())/1000);if(d<=0&&(-d)%5===0){go();lg()}e.textContent=d>0?'Next check in '+Math.floor(d/60)+':'+String(d%60).padStart(2,'0'):'Checking now… counts refresh in a moment'},1000);
 let lastLog=0;async function lg(){try{const a=await (await fetch('log.json?'+Date.now())).json();if(a.length===lastLog)return;lastLog=a.length;$('ln').textContent=a.length;
  const C={c:['c1','no capacity'],r:['r','rate limited'],e:['e','error'],o:['o','success']};
  $('lg').innerHTML=a.slice().reverse().map(x=>{const c=C[x[1]]||['','?'];return `<div class="${c[0]}">${new Date(x[0]*1000).toLocaleString([], {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})} · ${c[1]}${x[2]?' · '+x[2].replace(/</g,'&lt;'):''}</div>`}).join('')||'<div class="s">No log yet</div>'}catch(e){}}
