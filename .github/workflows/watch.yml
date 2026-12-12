@@ -35,8 +35,20 @@ jobs:
         run: |
           git config user.name "watcher-bot"
           git config user.email "watcher-bot@users.noreply.github.com"
-          git add docs/status.json
+          git add docs/status.json docs/log.json
           git diff --cached --quiet || (git commit -m "status" && git pull --rebase -q && git push -q)
+      - name: Phone alert (ntfy)
+        if: steps.run.outputs.notify != ''
+        env:
+          TOPIC: ${{ secrets.NTFY_TOPIC }}
+          WHAT: ${{ steps.run.outputs.notify }}
+        run: |
+          [ -z "$TOPIC" ] && exit 0
+          if [ "$WHAT" = "created" ]; then
+            curl -s -H "Title: VM CREATED!" -H "Priority: urgent" -H "Tags: tada" -d "Oracle mc-test VM was created. Open the Oracle console for the IP." "https://ntfy.sh/$TOPIC" || true
+          else
+            curl -s -H "Title: Watcher problem" -H "Priority: high" -H "Tags: warning" -d "The watcher hit an error. Open the status page / Actions tab." "https://ntfy.sh/$TOPIC" || true
+          fi
       - name: Tell me and stop when the VM exists
         if: steps.run.outputs.created == 'true'
         env:
