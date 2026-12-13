@@ -38,7 +38,7 @@ try:
         existing = [i for i in comp.list_instances(T).data
                     if i.display_name == NAME and i.lifecycle_state not in ("TERMINATED", "TERMINATING")]
         if existing:
-            s["created"] = True; kind, msg = "ok", "VM exists (%s)" % existing[0].lifecycle_state
+            s["created"] = True; s.setdefault("created_at", now); kind, msg = "ok", "VM exists (%s)" % existing[0].lifecycle_state
         else:
             subnet = next(x for x in net.list_subnets(T).data if x.display_name == SUBNET_NAME).id
             img = comp.list_images(T, operating_system=OS_NAME, operating_system_version=OS_VER, shape=SHAPE,
@@ -52,7 +52,7 @@ try:
                 metadata={"ssh_authorized_keys": PUB})
             s["attempts"] += 1
             comp.launch_instance(d)
-            s["created"] = True; kind, msg = "ok", "VM LAUNCHED"
+            s["created"] = True; s.setdefault("created_at", now); kind, msg = "ok", "VM LAUNCHED"
 except oci.exceptions.ServiceError as e:
     t = (e.message or "").lower()
     if e.status == 429: kind, msg = "rate", "rate limited"; s["rate"] += 1
