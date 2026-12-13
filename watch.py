@@ -5,8 +5,8 @@ import oci
 SHAPE, OCPUS, MEM, BOOT_GB, VPU = "VM.Standard.A1.Flex", 2, 12, 100, 10
 NAME, SUBNET_NAME = "mc-test", "public subnet-mc-vcn"
 OS_NAME, OS_VER = "Canonical Ubuntu", "22.04"
-STATUS = "docs/status.json"
-LOG = "docs/log.json"
+STATUS = "data/status.json"
+LOG = "data/log.json"
 
 CFG = {"user": os.environ["OCI_USER"], "tenancy": os.environ["OCI_TENANCY"],
        "fingerprint": os.environ["OCI_FINGERPRINT"], "region": os.environ["OCI_REGION"],
@@ -23,7 +23,7 @@ def load():
     except Exception: return {"attempts": 0, "capacity": 0, "rate": 0, "errors": 0, "created": False, "history": [], "first": None}
 
 def save(s):
-    os.makedirs("docs", exist_ok=True)
+    os.makedirs("data", exist_ok=True)
     json.dump(s, open(STATUS, "w"))
 
 s = load()
