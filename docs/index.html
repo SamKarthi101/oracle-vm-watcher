@@ -30,7 +30,7 @@ body{padding-top:env(safe-area-inset-top)}
 </div><script>
 const $=i=>document.getElementById(i);
 const ago=s=>{s=Math.max(0,Math.round(s));return s<90?s+'s ago':s<5400?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'};
-async function go(){try{const s=await (await fetch('status.json?'+Date.now())).json();const h=s.history||[];
+async function go(){try{const s=await (await fetch('https://raw.githubusercontent.com/SamKarthi101/oracle-vm-watcher/main/docs/status.json?'+Date.now())).json();const h=s.history||[];
  $('n').textContent=s.attempts+' ';$('cap').textContent=s.capacity;$('er').textContent=s.errors+' / '+s.rate;
  $('d').innerHTML=h.map(x=>`<i class="${x.k==='capacity'?'':x.k}" title="${x.t}"></i>`).join('')||'<span class="s">No attempts yet</span>';
  const b=$('b');
@@ -43,7 +43,7 @@ async function go(){try{const s=await (await fetch('status.json?'+Date.now())).j
 (function(){const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#0f1218';x.fillRect(0,0,180,180);x.strokeStyle='#3ddc97';x.lineWidth=12;x.beginPath();x.arc(90,90,50,0,7);x.stroke();x.fillStyle='#5b8def';x.beginPath();x.arc(90,90,18,0,7);x.fill();$('ic').href=c.toDataURL('image/png')})();
 function alertOnce(){document.title='✅ VM CREATED!';try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch(e){}try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.start();setTimeout(()=>o.stop(),700)}catch(e){}}
 setInterval(()=>{const e=$('cd');if(!window._lt||window._done){e.textContent='';return}const d=Math.round((window._lt+120000-Date.now())/1000);if(d<=0&&(-d)%5===0){go();lg()}e.textContent=d>0?'Next check in '+Math.floor(d/60)+':'+String(d%60).padStart(2,'0'):'Checking now… counts refresh in a moment'},1000);
-let lastLog=0;async function lg(){try{const a=await (await fetch('log.json?'+Date.now())).json();if(a.length===lastLog)return;lastLog=a.length;$('ln').textContent=a.length;
+let lastLog=0;async function lg(){try{const a=await (await fetch('https://raw.githubusercontent.com/SamKarthi101/oracle-vm-watcher/main/docs/log.json?'+Date.now())).json();if(a.length===lastLog)return;lastLog=a.length;$('ln').textContent=a.length;
  const C={c:['c1','no capacity'],r:['r','rate limited'],e:['e','error'],o:['o','success']};
  $('lg').innerHTML=a.slice().reverse().map(x=>{const c=C[x[1]]||['','?'];return `<div class="${c[0]}">${new Date(x[0]*1000).toLocaleString([], {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})} · ${c[1]}${x[2]?' · '+x[2].replace(/</g,'&lt;'):''}</div>`}).join('')||'<div class="s">No log yet</div>'}catch(e){}}
 go();lg();setInterval(go,30000);setInterval(lg,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){go();lg()}});
