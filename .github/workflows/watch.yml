@@ -16,7 +16,7 @@ permissions:
 jobs:
   try:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -36,7 +36,7 @@ jobs:
           OCI_REGION: ${{ secrets.OCI_REGION }}
           OCI_KEY: ${{ secrets.OCI_KEY }}
           SSH_PUB: ${{ secrets.SSH_PUB }}
-        run: python watch.py
+        run: bash loop.sh
       - name: Save status for the phone page
         if: always()
         run: |
@@ -69,6 +69,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sleep 70
+          sleep 5
           for i in 1 2 3 4 5 6; do gh workflow run watch.yml && exit 0; sleep 15; done
           exit 1
