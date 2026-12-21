@@ -1,0 +1,58 @@
+name: oracle-hyd-watcher
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/watch2.yml", "watch2.py", "loop2.sh"]
+concurrency:
+  group: watcher2
+  cancel-in-progress: false
+permissions:
+  contents: write
+  issues: write
+  actions: write
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      READY: ${{ secrets.OCI2_KEY != '' }}
+    steps:
+      - name: Waiting for setup
+        if: env.READY != 'true'
+        run: echo "OCI2_* secrets are not set yet - nothing to do."
+      - if: env.READY == 'true'
+        uses: actions/checkout@v4
+      - if: env.READY == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: data2
+          path: data2
+      - if: env.READY == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: env.READY == 'true'
+        run: pip install oci
+      - id: run
+        if: env.READY == 'true'
+        env:
+          OCI2_USER: ${{ secrets.OCI2_USER }}
+          OCI2_TENANCY: ${{ secrets.OCI2_TENANCY }}
+          OCI2_FINGERPRINT: ${{ secrets.OCI2_FINGERPRINT }}
+          OCI2_REGION: ${{ secrets.OCI2_REGION }}
+          OCI2_KEY: ${{ secrets.OCI2_KEY }}
+          SSH_PUB: ${{ secrets.SSH_PUB }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash loop2.sh
+      - name: Start the next run (keeps it going)
+        if: always() && env.READY == 'true' && steps.run.outputs.all_created != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 5
+          for i in 1 2 3 4 5 6; do gh workflow run watch2.yml && exit 0; sleep 15; done
+          exit 1
