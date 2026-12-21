@@ -1,10 +1,9 @@
-"""Hyderabad watcher (second Oracle account): tries to create 2 free VMs, one pass per run. No secrets are printed or saved."""
+"""Hyderabad watcher (second Oracle account): tries to create 1 free VM, one pass per run. No secrets are printed or saved."""
 import os, sys, json, time, datetime
 
 REGION_NAME = "Hyderabad, India"
 TARGETS = [
-    {"key": "wa", "name": "wa-bot", "label": "WhatsApp bot", "shape": "VM.Standard.E2.1.Micro", "ocpus": None, "mem": None, "boot": 50},
-    {"key": "mc", "name": "mc-server", "label": "Minecraft server", "shape": "VM.Standard.A1.Flex", "ocpus": 2, "mem": 12, "boot": 100},
+    {"key": "main", "name": "hyd-server", "label": "Free cloud server", "shape": "VM.Standard.A1.Flex", "ocpus": 2, "mem": 12, "boot": 100},
 ]
 OS_NAME, OS_VER = "Canonical Ubuntu", "22.04"
 DIR = os.environ.get("DATA_DIR", "data2")
@@ -23,6 +22,7 @@ def load():
         for k, v in base["targets"].items():   # keep meta in sync with TARGETS
             cur = s.setdefault("targets", {}).setdefault(k, v)
             for f in ("label", "name", "shape", "ocpus", "mem", "boot"): cur[f] = v[f]
+        s["targets"] = {k: s["targets"][k] for k in base["targets"]}   # drop old targets
         s["region_name"] = REGION_NAME
         return s
     except Exception:

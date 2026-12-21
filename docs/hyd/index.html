@@ -18,13 +18,13 @@
 #vc .gr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}#vc .gr div{background:#0b0f14aa;border:1px solid #2c5a45;border-radius:16px;padding:12px 8px}#vc .gr b{display:block;font-size:26px;font-weight:800}
 #vc .sp{font-size:14px;color:#d6efe2;line-height:1.7}#vc .ft{margin-top:18px;color:#7fa893;font-size:12px}#vc .demo{background:var(--warn);color:#000;font-weight:800;border-radius:8px;padding:4px 10px;display:inline-block;margin-bottom:10px;font-size:12px}
 </style></head><body><div class="w">
-<div id="vc"><div><div class="demo" id="vdemo" style="display:none">PREVIEW - not created yet, numbers are live so far</div><div class="e1">🎉</div><div class="h">My 2 free cloud<br>servers are live!</div><div class="sub" id="vloc">Oracle Cloud · Always Free · Hyderabad</div>
+<div id="vc"><div><div class="demo" id="vdemo" style="display:none">PREVIEW - not created yet, numbers are live so far</div><div class="e1">🎉</div><div class="h" id="vt">My free cloud<br>server is live!</div><div class="sub" id="vloc">Oracle Cloud · Always Free · Hyderabad</div>
 <div class="big" id="vh">0<small> hours</small></div><div class="lab">my script kept trying, non-stop</div></div>
 <div class="gr"><div><b id="va">0</b><span class="lab">attempts</span></div><div><b id="vn">0</b><span class="lab">"Oracle said no"</span></div><div><b id="vd">0</b><span class="lab">tries / hour</span></div><div><b>₹0</b><span class="lab">cost</span></div></div>
 <div class="sp" id="vs"></div>
 <div class="sp" style="margin-top:10px"><span class="lab">started</span><br><span id="v1"></span><br><span class="lab" style="display:inline-block;margin-top:6px">all done</span><br><span id="v2"></span></div>
 <div class="ft">robot tried every 2 min from GitHub, no laptop · by Sam Karthi · micropexels</div></div>
-<h1 id="h1">Hyderabad Servers</h1><div class="s" id="sub">Two free servers, created automatically</div>
+<h1 id="h1">Hyderabad Servers</h1><div class="s" id="sub">A free server, created automatically</div>
 <div class="b" id="b"><div class="t" id="t">Loading…</div><div class="s" id="m"></div><div id="cd"></div></div>
 <div id="cards"></div>
 <div class="vm"><div class="s" style="text-transform:uppercase;letter-spacing:.06em;font-size:11px">Recent activity (newest first)</div><div id="lg"></div></div>
@@ -39,7 +39,7 @@ let lastT=0,done=false;
 async function go(){try{
  const s=await (await fetch(R+'status.json?'+Date.now())).json();const T=Object.values(s.targets||{});
  if(DEMO)T.forEach(t=>{t.created=true;t.created_at=t.last&&t.last.t});
- $('sub').textContent=(s.region_name||'Hyderabad')+' · tries every ~2 min from GitHub';
+ window.LBL=Object.fromEntries(Object.entries(s.targets||{}).map(([k,v])=>[k,v.label]));$('sub').textContent=(s.region_name||'Hyderabad')+' · tries every ~2 min from GitHub';
  $('cards').innerHTML=T.map(t=>{const h=(t.history||[]).map(x=>`<i class="${x.k==='capacity'?'':x.k}"></i>`).join('');
   return `<div class="vm ${t.created?'done':''}"><h2><span>${esc(t.label)}</span><span class="chip">${t.created?'✅ CREATED':'Waiting for room'}</span></h2>
   <div class="kv"><span>Where</span><span>${esc(s.region_name||'Hyderabad')}</span><span>Size</span><span>${size(t)}</span><span>Name</span><span>${esc(t.name)}</span>
@@ -54,10 +54,10 @@ async function go(){try{
  else{b.className='b';$('t').textContent='Searching for free capacity';$('m').textContent='Oracle has no free room yet - retrying automatically.'}
 }catch(e){$('t').textContent='Waiting for first data';$('m').textContent='Nothing saved yet ('+e+')'}}
 function showCard(s,T){const st=Date.parse(s.first),en=Math.max(...T.map(t=>Date.parse(t.created_at||t.last.t)));const hrs=Math.max(0,(en-st)/36e5),att=T.reduce((a,t)=>a+t.attempts,0);
- $('vh').innerHTML=(hrs<10?hrs.toFixed(1):Math.round(hrs))+'<small> hours</small>';$('va').textContent=att;$('vn').textContent=Math.max(0,att-T.length);$('vd').textContent=hrs>0?(att/hrs).toFixed(1):'-';
+ $('vt').innerHTML=T.length>1?'My '+T.length+' free cloud<br>servers are live!':'My free cloud<br>server is live!';$('vh').innerHTML=(hrs<10?hrs.toFixed(1):Math.round(hrs))+'<small> hours</small>';$('va').textContent=att;$('vn').textContent=Math.max(0,att-T.length);$('vd').textContent=hrs>0?(att/hrs).toFixed(1):'-';
  $('vs').innerHTML=T.map(t=>esc(t.label)+': '+size(t)).join('<br>')+'<br>Ubuntu 22.04';$('v1').textContent=fmt(st);$('v2').textContent=fmt(en);
  $('vloc').textContent='Oracle Cloud · Always Free · '+(s.region_name||'Hyderabad');$('vdemo').style.display=DEMO?'inline-block':'none';$('vc').style.display='flex'}
-async function lg(){try{const a=await (await fetch(R+'log.json?'+Date.now())).json();const n={wa:'WhatsApp',mc:'Minecraft'},cl={c:'c1',r:'r',e:'e',o:'o'},nm={c:'no room',r:'rate limited',e:'error',o:'created'};
+async function lg(){try{const a=await (await fetch(R+'log.json?'+Date.now())).json();const n=window.LBL||{},cl={c:'c1',r:'r',e:'e',o:'o'},nm={c:'no room',r:'rate limited',e:'error',o:'created'};
  $('lg').innerHTML=a.slice(-120).reverse().map(x=>`<div class="${cl[x[2]]||''}">${fmt(x[0]*1000)} · ${n[x[1]]||x[1]} · ${esc(x[3]||nm[x[2]]||'')}</div>`).join('')}catch(e){}}
 setInterval(()=>{const e=$('cd');if(!lastT||done){e.textContent='';return}const d=Math.round((lastT+120000-Date.now())/1000);if(d<=0&&(-d)%5===0){go();lg()}e.textContent=d>0?'Next check in '+Math.floor(d/60)+':'+String(d%60).padStart(2,'0'):'Checking now… counts refresh in a moment'},1000);
 go();lg();setInterval(lg,30000);setInterval(go,60000);
